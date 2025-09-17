@@ -24,6 +24,7 @@ class TestLibraryPennylane(unittest.TestCase):
         expected_requirements = [
             {"name": "pennylane", "version": "0.39.0"},
             {"name": "pennylane-lightning", "version": "0.39.0"},
+            {"name": "autoray", "version": "0.6.11"},
             {"name": "numpy", "version": "1.26.4"},
             {"name": "jax", "version": "0.4.35"},
             {"name": "jaxlib", "version": "0.4.35"}

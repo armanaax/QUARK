@@ -69,6 +69,7 @@ class PennylaneQAOA(Solver):
         return [
             {"name": "pennylane", "version": "0.39.0"},
             {"name": "pennylane-lightning", "version": "0.39.0"},
+            {"name": "autoray", "version": "0.6.11"},
             {"name": "amazon-braket-pennylane-plugin", "version": "1.30.2"},
             {"name": "numpy", "version": "1.26.4"}
         ]

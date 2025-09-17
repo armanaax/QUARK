@@ -19,6 +19,7 @@ import numpy as np
 
 from qiskit.circuit.library import TwoLocal
 from qiskit.primitives import Sampler, Estimator
+from qiskit.primitives import BackendSampler, BackendEstimator
 from qiskit.quantum_info import SparsePauliOp, Statevector
 from qiskit_optimization.applications import OptimizationApplication
 from qiskit_algorithms.optimizers import POWELL, SPSA, COBYLA
@@ -27,6 +28,7 @@ from qiskit_algorithms.minimum_eigensolvers import VQE, QAOA, NumPyMinimumEigens
 from modules.solvers.solver import Solver
 from modules.core import Core
 from utils import start_time_measurement, end_time_measurement
+import os
 
 
 class QiskitQAOA(Solver):
@@ -39,7 +41,7 @@ class QiskitQAOA(Solver):
         Constructor method.
         """
         super().__init__()
-        self.submodule_options = ["qasm_simulator", "qasm_simulator_gpu"]
+        self.submodule_options = ["qasm_simulator", "qasm_simulator_gpu", "mqss_backend"]
         self.ry = None
 
     @staticmethod
@@ -53,7 +55,8 @@ class QiskitQAOA(Solver):
             {"name": "qiskit", "version": "1.3.0"},
             {"name": "qiskit-optimization", "version": "0.6.1"},
             {"name": "numpy", "version": "1.26.4"},
-            {"name": "qiskit-algorithms", "version": "0.3.1"}
+            {"name": "qiskit-algorithms", "version": "0.3.1"},
+            {"name": "mqss-qiskit", "version": "0.2.0"} 
         ]
 
     def get_default_submodule(self, option: str) -> Core:
@@ -66,6 +69,9 @@ class QiskitQAOA(Solver):
         if option in ["qasm_simulator", "qasm_simulator_gpu"]:
             from modules.devices.helper_class import HelperClass  # pylint: disable=C0415
             return HelperClass(option)
+        elif option == "mqss_backend":
+            from modules.devices.mqss_device import MQSSDevice  # pylint: disable=C0415
+            return MQSSDevice(option)
         else:
             raise NotImplementedError(f"Device Option {option} not implemented")
 
@@ -188,12 +194,39 @@ class QiskitQAOA(Solver):
                                    device_wrapper.device == 'ibm_eagle' else None)
             elif config["optimizer"] == "SPSA":
                 optimizer = SPSA(maxiter=config["iterations"])
+            # Get MQSS backend
+            mqss_backend = None
+            if device_wrapper.get_device_name() == "mqss_backend":
+                from mqss.qiskit_adapter import MQSSQiskitAdapter
+                mqss_token = os.environ.get("MQSS_TOKEN", "")
+                mqss_adapter = MQSSQiskitAdapter(token=mqss_token)
+                mqss_backend_name = "QExa20"
+                mqss_backend = mqss_adapter.get_backend(mqss_backend_name)
+
             if config["method"] == "vqe":
                 self.ry = TwoLocal(ising_op.num_qubits, "ry", "cz", reps=config["depth"], entanglement="full")
-                estimator = Estimator()
+                if device_wrapper.get_device_name() == "mqss_backend":
+                    if mqss_backend is None:
+                        raise ValueError("MQSS backend is not initialized.")
+                    estimator = BackendEstimator(backend=mqss_backend)
+                else:
+                    estimator = Estimator()
                 algorithm = VQE(ansatz=self.ry, optimizer=optimizer, estimator=estimator)
             elif config["method"] == "qaoa":
-                sampler = Sampler()
+                if device_wrapper.get_device_name() == "mqss_backend":
+                    if mqss_backend is None:
+                        raise ValueError("MQSS backend is not initialized.")
+                    sampler = BackendSampler(backend=mqss_backend)
+                    if hasattr(sampler.options, "update_options"):
+                        sampler.options.update_options(shots=config["shots"])
+                    else:
+                        logging.warning("Sampler options does not support 'shots'; using default.")
+                else:
+                    sampler = Sampler()
+                    if hasattr(sampler.options, "update_options"):
+                        sampler.options.update_options(shots=config["shots"])
+                    else:
+                        logging.warning("Sampler options does not support 'shots'; using default.")
                 algorithm = QAOA(reps=config["depth"], optimizer=optimizer, sampler=sampler)
             else:
                 logging.warning("No method selected in QiskitQAOA. Continue with NumPyMinimumEigensolver.")

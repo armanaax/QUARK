@@ -1,7 +1,7 @@
 {
-  "build_number": 24,
-  "build_date": "24-06-2025 14:26:01",
-  "git_revision_number": "3bdc933cfa5f8230153714f31e5f8e524e6f8a7f",
+  "build_number": 25,
+  "build_date": "16-09-2025 08:13:13",
+  "git_revision_number": "965fb560ad7f06278f71ea361816a2d8ac19fdcb",
   "modules": [
     {
       "name": "PVC",
@@ -1841,6 +1841,10 @@
                 {
                   "name": "qiskit-algorithms",
                   "version": "0.3.1"
+                },
+                {
+                  "name": "mqss-qiskit",
+                  "version": "0.2.0"
                 }
               ],
               "submodules": [
@@ -1862,6 +1866,21 @@
                   },
                   "module": "modules.devices.helper_class",
                   "requirements": [],
+                  "submodules": []
+                },
+                {
+                  "name": "mqss_backend",
+                  "class": "MQSSDevice",
+                  "args": {
+                    "device_name": "mqss_backend"
+                  },
+                  "module": "modules.devices.mqss_device",
+                  "requirements": [
+                    {
+                      "name": "mqss-qiskit",
+                      "version": "0.2.0"
+                    }
+                  ],
                   "submodules": []
                 }
               ]
@@ -2632,6 +2651,10 @@
                 {
                   "name": "qiskit-algorithms",
                   "version": "0.3.1"
+                },
+                {
+                  "name": "mqss-qiskit",
+                  "version": "0.2.0"
                 }
               ],
               "submodules": [
@@ -2653,6 +2676,21 @@
                   },
                   "module": "modules.devices.helper_class",
                   "requirements": [],
+                  "submodules": []
+                },
+                {
+                  "name": "mqss_backend",
+                  "class": "MQSSDevice",
+                  "args": {
+                    "device_name": "mqss_backend"
+                  },
+                  "module": "modules.devices.mqss_device",
+                  "requirements": [
+                    {
+                      "name": "mqss-qiskit",
+                      "version": "0.2.0"
+                    }
+                  ],
                   "submodules": []
                 }
               ]
@@ -4324,6 +4362,10 @@
         {
           "name": "qiskit_aer",
           "version": "0.15.1"
+        },
+        {
+          "name": "scipy",
+          "version": "1.12.0"
         }
       ]
     }
